@@ -5,8 +5,10 @@
 #import <mach-o/dyld.h>
 #import <objc/runtime.h>
 #import <sys/sysctl.h>
+#import <unistd.h>
 #import <cmath>
 #import <cstdint>
+#import <cstring>
 
 namespace ios_sec {
     inline bool isDebuggerAttached() {
