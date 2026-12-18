@@ -10,13 +10,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile ARM64 Dylib and Standalone IPA
         run: |
+          set -ex
           cd ios/HydrogenFF
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "Using SDK: $SDK_PATH"
 
           clang++ -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=14.0 \
             -dynamiclib -fobjc-arc -std=c++17 -O2 -fvisibility=hidden \
             -install_name "@executable_path/Frameworks/HydrogenFF.dylib" \
-            -framework UIKit -framework Foundation -framework QuartzCore \
+            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics \
             HydrogenMenu.mm -o HydrogenFF.dylib
 
           rm -rf Payload
@@ -26,14 +28,15 @@ jobs:
 
           clang++ -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=14.0 \
             -fobjc-arc -std=c++17 -O2 -fvisibility=hidden \
-            -framework UIKit -framework Foundation -framework QuartzCore \
+            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics \
             main.mm Payload/HydrogenFF.app/Frameworks/HydrogenFF.dylib \
             -Wl,-rpath,@executable_path/Frameworks \
             -o Payload/HydrogenFF.app/HydrogenFF
 
           codesign -s - --force Payload/HydrogenFF.app/Frameworks/HydrogenFF.dylib
-          codesign -s - --entitlements entitlements.plist --force Payload/HydrogenFF.app/HydrogenFF
+          codesign -s - --entitlements entitlements.plist --force Payload/HydrogenFF.app || codesign -s - --force Payload/HydrogenFF.app
           zip -qr ../../HydrogenFF-iOS.ipa Payload
+          ls -lh ../../HydrogenFF-iOS.ipa HydrogenFF.dylib
       - uses: actions/upload-artifact@v4
         with:
           name: HydrogenFF-iOS

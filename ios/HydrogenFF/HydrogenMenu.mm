@@ -111,7 +111,7 @@ namespace ios_sec {
     self.fovLayer.strokeColor = [UIColor colorWithRed:0 green:0.94 blue:1 alpha:0.85].CGColor;
     self.fovLayer.fillColor = [UIColor clearColor].CGColor;
     self.fovLayer.lineWidth = 1.8;
-    self.fovLayer.path = [UIBezierPath bezierPathWithArcCenter:c radius:self.fovRadius startAngle:0 endAngle:M_PI * 2 clockwise:YES].CGPath;
+    self.fovLayer.path = [UIBezierPath bezierPathWithArcCenter:c radius:self.fovRadius startAngle:0 endAngle:6.283185307179586 clockwise:YES].CGPath;
     [self.overlayWindow.layer addSublayer:self.fovLayer];
 
     self.crosshairLayer = [CAShapeLayer layer];
