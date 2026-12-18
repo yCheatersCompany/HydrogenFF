@@ -1,0 +1,34 @@
+name: Build iOS Dylib and IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile ARM64 Dylib and Standalone IPA
+        run: |
+          cd ios/HydrogenFF
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang++ -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=14.0 \
+            -dynamiclib -fobjc-arc -std=c++17 -O2 -fvisibility=hidden \
+            -install_name "@executable_path/Frameworks/HydrogenFF.dylib" \
+            -framework UIKit -framework Foundation -framework QuartzCore \
+            HydrogenMenu.mm -o HydrogenFF.dylib
+
+          mkdir -p Payload/HydrogenFF.app/Frameworks
+          cp HydrogenFF.dylib Payload/HydrogenFF.app/Frameworks/HydrogenFF.dylib
+          cp Info.plist Payload/HydrogenFF.app/Info.plist
+          clang++ -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=14.0 \
+            -fobjc-arc -std=c++17 -O2 -framework UIKit -framework Foundation -framework QuartzCore \
+            HydrogenMenu.mm -o Payload/HydrogenFF.app/HydrogenFF
+          codesign -s - --entitlements entitlements.plist --force Payload/HydrogenFF.app/HydrogenFF
+          zip -qr ../../HydrogenFF-iOS.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HydrogenFF-iOS
+          path: |
+            HydrogenFF-iOS.ipa
+            ios/HydrogenFF/HydrogenFF.dylib

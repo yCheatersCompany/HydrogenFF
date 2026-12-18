@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HydrogenFF VIP</string>
+    <string name="accessibility_service_label">HydrogenFF Macro Engine</string>
+    <string name="accessibility_service_desc">Executa macros de Gel Rápido e Auto-Puxada sem precisar de Root.</string>
+    <string name="notif_channel_name">HydrogenFF Overlay</string>
+</resources>
